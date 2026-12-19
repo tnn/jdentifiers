@@ -42,6 +42,7 @@
     <module>micronaut-data</module>
     <module>kotlinx-serialization</module>
     <module>exposed</module>
+    <module>spring</module>
   </modules>
 
   <properties>
@@ -59,6 +60,7 @@
     <kotlinx.serialization.version>1.11.0</kotlinx.serialization.version>
     <exposed.version>1.2.0</exposed.version>
     <micronaut.version>4.10.21</micronaut.version>
+    <spring.version>6.2.11</spring.version>
     <micronaut-data.version>4.14.3</micronaut-data.version>
     <h2.version>2.3.232</h2.version>
   </properties>
