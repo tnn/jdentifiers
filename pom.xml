@@ -43,6 +43,7 @@
     <module>kotlinx-serialization</module>
     <module>exposed</module>
     <module>spring</module>
+    <module>ktor</module>
   </modules>
 
   <properties>
@@ -56,9 +57,13 @@
     <junit5.version>5.14.3</junit5.version>
     <junit-platform.version>1.14.3</junit-platform.version>
     <jackson.version>2.21.2</jackson.version>
-    <kotlin.version>2.2.20</kotlin.version>
+    <kotlin.version>2.3.21</kotlin.version>
+    <!-- Published Kotlin metadata stays readable by Kotlin 2.1+ consumers. -->
+    <kotlin.compiler.languageVersion>2.2</kotlin.compiler.languageVersion>
+    <kotlin.compiler.apiVersion>2.2</kotlin.compiler.apiVersion>
     <kotlinx.serialization.version>1.11.0</kotlinx.serialization.version>
     <exposed.version>1.2.0</exposed.version>
+    <ktor.version>3.6.3</ktor.version>
     <micronaut.version>4.10.21</micronaut.version>
     <spring.version>6.2.11</spring.version>
     <micronaut-data.version>4.14.3</micronaut-data.version>
