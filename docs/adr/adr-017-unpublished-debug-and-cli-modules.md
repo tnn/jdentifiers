@@ -22,6 +22,12 @@ Add two modules that are never published to Maven Central:
 
 `KSortableIDDebugger` is removed; its tests move to `debug` as literal-output tests.
 
+`generate` exists so ports can check their generators against this one. `--clock` feeds the k-sortable generator a
+scripted clock through the public `Builder.clock(Clock)`, which with `--node-id` makes ID and LID output reproducible.
+GID randomness (the counter's starting value and `rand_b`) stays internal to `KSortableIDGenerator`: making it
+injectable would add public API to `id` for the sake of tests, so ports compare only a GID's timestamp, version and
+counter step.
+
 ## Consequences
 
 - `id` stays dependency-free, and its public API does not grow. Decoding output and CLI options can change without

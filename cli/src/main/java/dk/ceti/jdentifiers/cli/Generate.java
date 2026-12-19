@@ -16,6 +16,7 @@ import picocli.CommandLine.Spec;
 import java.io.PrintWriter;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.concurrent.Callable;
 
 /**
@@ -27,12 +28,12 @@ import java.util.concurrent.Callable;
     description = {
         "Generates identifiers with a KSortableIDGenerator, or a RandomIDGenerator with --random.",
         "Counters start at zero in every run, so LIDs, and IDs minted in the same millisecond with the same node ID, "
-            + "repeat across runs."
+            + "repeat across runs. With --clock and --node-id the output is reproducible."
     },
     exitCodeListHeading = "%nExit codes:%n",
     exitCodeList = {
         "0:All identifiers generated.",
-        "1:The generator failed, for example the 4,096 LIDs of the hour were used up.",
+        "1:The generator failed, for example --clock ran out or the LIDs of the hour were used up.",
         "2:An option is invalid."
     },
     sortOptions = false)
@@ -62,9 +63,9 @@ final class Generate implements Callable<Integer> {
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help and exit.")
     private boolean help;
 
-    @Parameters(paramLabel = "COUNT", arity = "0..1", defaultValue = "1",
-        description = "How many identifiers to generate (default: ${DEFAULT-VALUE}).")
-    private long count;
+    @Parameters(paramLabel = "COUNT", arity = "0..1",
+        description = "How many identifiers to generate (default: one per --clock value, otherwise 1).")
+    private Long count;
 
     @Option(names = {"-t", "--type"}, paramLabel = "TYPE", defaultValue = "ID",
         description = "id (64-bit), lid (32-bit) or gid (128-bit) (default: id).")
@@ -89,16 +90,30 @@ final class Generate implements Callable<Integer> {
         description = "Epoch of k-sortable LID hours (default: ${DEFAULT-VALUE}).")
     private String lidEpoch;
 
+    @Option(names = "--lid-overflow", paramLabel = "POLICY", defaultValue = "WRAP",
+        description = "wrap or throw when the 4,096 LIDs of an hour are used up (default: wrap).")
+    private LidOverflowPolicy lidOverflow;
+
+    @Option(names = "--clock", paramLabel = "TIME", split = ",",
+        description = "Times the k-sortable generator reads instead of the system clock, one per read, as Unix "
+            + "milliseconds or ISO-8601 instants. Use with --node-id to generate the same identifiers as another "
+            + "implementation. The random parts of a GID still differ.")
+    private List<String> clock;
+
     @Override
     public Integer call() {
-        if (count < 1) {
-            throw new ParameterException(spec.commandLine(), "COUNT must be at least 1, got " + count);
+        if (random && clock != null) {
+            throw new ParameterException(spec.commandLine(), "--clock only applies to the k-sortable generator");
+        }
+        long n = count != null ? count : clock != null ? clock.size() : 1;
+        if (n < 1) {
+            throw new ParameterException(spec.commandLine(), "COUNT must be at least 1, got " + n);
         }
         IDGenerator generator = random ? new RandomIDGenerator() : sortableGenerator();
 
         PrintWriter out = spec.commandLine().getOut();
         try {
-            for (long i = 0; i < count; i++) {
+            for (long i = 0; i < n; i++) {
                 if (i > 0) {
                     out.print(delimiter.text);
                 }
@@ -132,16 +147,30 @@ final class Generate implements Callable<Integer> {
         try {
             NodeIdSupplier node = nodeId == null ? NodeIdStrategies.auto(nodeBits) : NodeIdStrategies.of(nodeBits,
                 nodeId);
-            return KSortableIDGenerator.builder()
+            KSortableIDGenerator.Builder builder = KSortableIDGenerator.builder()
                 .nodeId(node)
                 .lidEpoch(Instant.parse(lidEpoch))
-                .lidOverflowPolicy(LidOverflowPolicy.THROW)
-                .build();
+                .lidOverflowPolicy(lidOverflow);
+            if (clock != null) {
+                builder.clock(new ScriptedClock(clock.stream().map(this::millis).toList()));
+            }
+            return builder.build();
         } catch (DateTimeParseException e) {
             throw new ParameterException(spec.commandLine(), "Invalid --lid-epoch '" + lidEpoch
                 + "': expected an ISO-8601 instant such as 2020-01-01T00:00:00Z");
         } catch (IllegalArgumentException e) {
             throw new ParameterException(spec.commandLine(), e.getMessage());
+        }
+    }
+
+    private long millis(String time) {
+        try {
+            return time.chars().allMatch(Character::isDigit) && !time.isEmpty()
+                ? Long.parseLong(time)
+                : Instant.parse(time).toEpochMilli();
+        } catch (NumberFormatException | DateTimeParseException e) {
+            throw new ParameterException(spec.commandLine(), "Invalid --clock value '" + time
+                + "': expected Unix milliseconds or an ISO-8601 instant");
         }
     }
 }

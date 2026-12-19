@@ -80,9 +80,31 @@ jdentifiers g 5 -t gid -d space   # five GIDs on one line
 | `--random` | | `RandomIDGenerator` instead of `KSortableIDGenerator` |
 | `--node-bits N`, `--node-id NODE` | 10, detected | Node of k-sortable IDs; detected from MAC address or hostname |
 | `--lid-epoch INSTANT` | 2020-01-01T00:00:00Z | Epoch of k-sortable LIDs |
+| `--lid-overflow wrap\|throw` | wrap | What happens after the 4,096 LIDs of an hour (ADR-014) |
+| `--clock TIME,…` | system clock | Times the generator reads, see below |
 
 Counters start at zero in every run, so LIDs, and IDs minted in the same millisecond with the same node ID, repeat
-across runs. The 4,097th LID in one run fails with exit code 1 rather than wrapping. Invalid options exit 2.
+across runs. Exit codes: 1 when the generator fails (a `--clock` that runs out, or `--lid-overflow throw`), 2 on
+invalid options.
+
+### Reproducible output for other implementations
+
+`--clock` replaces the system clock with a list of times, as Unix milliseconds or ISO-8601 instants, which the
+generator reads in turn. With `--node-id` the output is fully determined, so a port such as jdentifiers-go can mint
+the same sequence and compare:
+
+```console
+$ jdentifiers generate --node-id 42 --clock 1797687462123,1797687462123,1797687462124
+0ccc07b83ac2a000
+0ccc07b83ac2a001
+0ccc07b83b02a000
+```
+
+COUNT defaults to the number of times given. The generator reads the clock once per identifier, and again for every
+retry while it waits for the next millisecond after its counter runs out; if the list runs out first, it exits 1.
+
+For GIDs only the 48-bit timestamp, the version and the counter's step within a millisecond are reproducible. The
+counter's starting value and `rand_b` come from `SecureRandom`, which the library does not let callers replace.
 
 ## Build it yourself
 

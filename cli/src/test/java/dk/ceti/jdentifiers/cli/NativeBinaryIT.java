@@ -73,6 +73,15 @@ class NativeBinaryIT {
     }
 
     @Test
+    void clock_and_node_id_reproduce_ids() throws Exception {
+        Result result = run("", "generate", "--node-id", "42", "--clock",
+            "1797687462123,1797687462123,1797687462124", "-d", "space");
+
+        assertEquals(0, result.exitCode, result.err);
+        assertEquals("0ccc07b83ac2a000 0ccc07b83ac2a001 0ccc07b83b02a000\n", result.out);
+    }
+
+    @Test
     void random_identifiers_differ_between_runs() throws Exception {
         for (List<String> args : List.of(
             List.of("generate", "--random"),
