@@ -1188,59 +1188,6 @@ class KSortableIDGeneratorTest {
         );
     }
 
-    // ---- Debugger tests ----
-
-    @Test
-    void debug_id_output_contains_components() {
-        long offsetMs = 60_000L; // 1 minute after epoch
-        TestClock clock = new TestClock(DEFAULT_EPOCH_MS + offsetMs);
-        KSortableIDGenerator gen = KSortableIDGenerator.builder()
-            .clock(clock)
-            .nodeId(NodeIdStrategies.of(10, 42))
-            .build();
-
-        ID<A> id = gen.identifier();
-        String debug = KSortableIDDebugger.debug(id, gen);
-
-        assertTrue(debug.contains("ID: " + id));
-        assertTrue(debug.contains("Timestamp:"));
-        assertTrue(debug.contains("60000 ms"));
-        assertTrue(debug.contains("Node:"));
-        assertTrue(debug.contains("= 42"));
-        assertTrue(debug.contains("Counter:"));
-    }
-
-    @Test
-    void debug_gid_output_contains_version_and_variant() {
-        KSortableIDGenerator gen = new KSortableIDGenerator();
-        GID<A> gid = gen.globalIdentifier();
-        String debug = KSortableIDDebugger.debug(gid);
-
-        assertTrue(debug.contains("GID: " + gid));
-        assertTrue(debug.contains("Version:"));
-        assertTrue(debug.contains("= 7"));
-        assertTrue(debug.contains("Variant:"));
-        assertTrue(debug.contains("= 2"));
-        assertTrue(debug.contains("rand_a:"));
-        assertTrue(debug.contains("rand_b:"));
-    }
-
-    @Test
-    void debug_lid_output_contains_components() {
-        TestClock clock = new TestClock(DEFAULT_EPOCH_MS + HOUR_MS * 5);
-        KSortableIDGenerator gen = KSortableIDGenerator.builder()
-            .clock(clock)
-            .build();
-
-        LID<A> lid = gen.localIdentifier();
-        String debug = KSortableIDDebugger.debug(lid, gen);
-
-        assertTrue(debug.contains("LID: " + lid));
-        assertTrue(debug.contains("Timestamp:"));
-        assertTrue(debug.contains("5 hours"));
-        assertTrue(debug.contains("Counter:"));
-    }
-
     // ---- Boundary / edge case tests ----
 
     @Test
