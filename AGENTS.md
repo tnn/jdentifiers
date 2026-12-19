@@ -20,6 +20,8 @@ The toolchain comes from `mise.toml` (JDK 25). Sources compile with `--release 1
 | `id` | Core types and generators. JPMS module (`module-info.java`); zero runtime dependencies. |
 | `jackson`, `kotlinx-serialization`, `micronaut`, `micronaut-data`, `exposed`, `spring`, `ktor` | Adapters for one framework each. Each depends on `id` only, plus that framework. |
 | `benchmarks` | JMH; never published. |
+| `debug` | Decodes k-sortable identifiers and checks sequences; depends on `id` only. Never published. |
+| `cli` | The `jdentifiers` command (picocli) on top of `debug`; native image via `mise run native`. Never published. |
 
 ## Rules
 

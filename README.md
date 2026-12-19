@@ -93,6 +93,8 @@ factory per process. See [ADR-016](docs/adr/adr-016-typed-id-generators.md) and 
 | **spring**                | Spring Framework converters for `@PathVariable`, `@RequestParam` and `ConversionService`                           |
 | **ktor**                  | Ktor parameter extensions and `DataConversion` converters                                                          |
 | **benchmarks**            | JMH latency benchmarks                                                                                             |
+| **debug**                 | Decodes the fields of k-sortable identifiers and checks sequences of them. Not published                           |
+| **cli**                   | The `jdentifiers` command line tool, see [Command line](#command-line). Not published                              |
 
 ## Build & test
 
@@ -107,6 +109,41 @@ mvn -pl id test             # core module only
 mvn -pl id,benchmarks package -DskipTests
 mvn -pl benchmarks exec:exec -Dbenchmark=IDGenerationBenchmark
 mvn -pl benchmarks exec:exec -Dbenchmark=IDStringBenchmark
+```
+
+## Command line
+
+`jdentifiers explain` decodes identifiers taken from logs, database rows or failing tests, in Java or in another
+port. The layout is not stored in an identifier, so pass the generator's configuration with `--node-bits`,
+`--type-bits` and `--lid-epoch` when it differs from the defaults.
+
+```console
+$ jdentifiers explain 0ccc07b81c02a000
+ID 0ccc07b81c02a000
+  signed 922120511029420032 (BIGINT)   unsigned 922120511029420032   base64 DMwHuBwCoAA
+  k-sortable (epoch 2020-01-01T00:00:00Z, 10 node bits)
+  ├── timestamp  42 bits = 219850662000 ms   2026-12-19T13:37:42.000Z
+  ├── node       10 bits = 42
+  └── counter    12 bits = 0
+```
+
+Given several identifiers, as arguments or one per line on stdin, it also flags each consecutive pair that is not
+strictly increasing and says why: a clock regression, a wrapped counter or a repeated value. It exits 1 when it finds
+one, and 2 on invalid input.
+
+Run it on the JVM:
+
+```sh
+mvn -pl cli -am package -DskipTests
+java -jar cli/target/jdentifiers-cli.jar explain 0ccc07b81c02a000
+```
+
+or build a native binary with GraalVM. `mise run native` installs Oracle GraalVM for that build only, and
+native-image needs a C toolchain (`build-essential zlib1g-dev` on Debian/Ubuntu, Xcode command line tools on macOS):
+
+```sh
+mise run native
+cli/target/jdentifiers explain 0ccc07b81c02a000
 ```
 
 ## Encoding and serialization
