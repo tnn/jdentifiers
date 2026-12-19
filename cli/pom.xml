@@ -115,7 +115,7 @@
 
   <profiles>
     <profile>
-      <!-- Needs GraalVM: run `mise run native` from the repository root. -->
+      <!-- Builds and tests the native binary; needs GraalVM: run `mise run native` from the repository root. -->
       <id>native</id>
       <build>
         <plugins>
@@ -143,6 +143,16 @@
                 <buildArg>--no-fallback</buildArg>
                 <buildArg>-march=compatibility</buildArg>
               </buildArgs>
+            </configuration>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <configuration>
+              <systemPropertyVariables>
+                <jdentifiers.binary>${project.build.directory}/jdentifiers</jdentifiers.binary>
+                <jdentifiers.version>${project.version}</jdentifiers.version>
+              </systemPropertyVariables>
             </configuration>
           </plugin>
         </plugins>

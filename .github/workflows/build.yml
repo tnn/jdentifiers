@@ -41,10 +41,5 @@ jobs:
           distribution: 'graalvm'
           cache: 'maven'
 
-      - run: mvn --batch-mode --strict-checksums -Pnative -pl cli -am package
-
-      - name: Smoke test
-        run: |
-          version="$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)"
-          test "$(cli/target/jdentifiers --version)" = "jdentifiers $version"
-          cli/target/jdentifiers explain 0ccc07b81c02a000 | grep -F 'node       10 bits = 42'
+      - name: Build and test the native binary
+        run: mvn --batch-mode --strict-checksums -Pnative -pl cli -am verify

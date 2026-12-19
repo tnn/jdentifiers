@@ -3,6 +3,6 @@ java = "corretto-25"
 maven = "3.9"
 
 [tasks.native]
-description = "Build the jdentifiers CLI as a GraalVM native image: cli/target/jdentifiers"
+description = "Build and test the jdentifiers CLI as a GraalVM native image: cli/target/jdentifiers"
 tools = { java = "oracle-graalvm-25.0.5.1" }
-run = "mvn -B -Pnative -pl cli -am package"
+run = "mvn -B -Pnative -pl cli -am verify"
