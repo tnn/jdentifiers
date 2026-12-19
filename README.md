@@ -141,6 +141,9 @@ mise use -g github:tnn/jdentifiers
 Each release tag `vX.Y.Z` of the library also publishes the CLI built from it, so a binary decodes exactly what that
 library version generates.
 
+The release tarballs carry GitHub build provenance attestations: mise checks them on install, and you can check a
+download yourself with `gh attestation verify jdentifiers-X.Y.Z-linux-x86_64.tar.gz -R tnn/jdentifiers`.
+
 Or run it on the JVM:
 
 ```sh
