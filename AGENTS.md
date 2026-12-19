@@ -18,7 +18,7 @@ The toolchain comes from `mise.toml` (JDK 25). Sources compile with `--release 1
 | Module | Role |
 |---|---|
 | `id` | Core types and generators. JPMS module (`module-info.java`); zero runtime dependencies. |
-| `jackson`, `kotlinx-serialization`, `micronaut`, `micronaut-data`, `exposed` | Adapters for one framework each. Each depends on `id` only, plus that framework. |
+| `jackson`, `kotlinx-serialization`, `micronaut`, `micronaut-data`, `exposed`, `spring` | Adapters for one framework each. Each depends on `id` only, plus that framework. |
 | `benchmarks` | JMH; never published. |
 
 ## Rules
