@@ -25,3 +25,7 @@ dependency-reduced-pom.xml
 *.DS_Store
 .java-version
 CLAUDE.md
+
+# Claude Code
+.claude/worktrees/
+.claude/settings.local.json
