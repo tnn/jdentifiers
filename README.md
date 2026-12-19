@@ -60,6 +60,26 @@ IDGenerator gen = KSortableIDGenerator.builder()
 The default constructor and `builder().build()` both use `NodeIdStrategies.auto(10)`, which
 tries MAC address, K8s Deployment hostname, hostname SHA-256, and random, in that order.
 
+### Typed generators
+
+`IDGenerator` can mint any `ID<T>`. To bind a generator to one entity type, and give each type its own counters and
+lock, use `TypedIDGeneratorFactory`:
+
+```java
+TypedIDGeneratorFactory factory = TypedIDGeneratorFactory.builder(KSortableIDGenerator.builder())
+        .typeBits(4)   // up to 16 entity types
+        .build();
+
+TypedIDGenerator<User> users = factory.forType(User.class);
+ID<User> id = users.identifier();
+// users can never mint an ID<Organization>
+```
+
+Each type gets a slot in the node bits, so `ID`s of different types never share a numeric value. `LID`s get one
+counter per type, so LID values do repeat across types; they are only unique within their composite key. Create one
+factory per process. See [ADR-016](docs/adr/adr-016-typed-id-generators.md) and the
+[dependency-injection guide](docs/guides/dependency-injection.md).
+
 ## Modules
 
 | Module                    | Contents                                                                                                           |
@@ -68,6 +88,8 @@ tries MAC address, K8s Deployment hostname, hostname SHA-256, and random, in tha
 | **jackson**               | Jackson `JsonSerializer` / `JsonDeserializer` for all three types                                                  |
 | **kotlinx-serialization** | kotlinx-serialization `KSerializer` implementations                                                                |
 | **micronaut**             | Micronaut `TypeConverter` bindings                                                                                 |
+| **micronaut-data**        | Micronaut Data `AttributeConverter` bindings                                                                       |
+| **exposed**               | JetBrains Exposed column types                                                                                     |
 | **benchmarks**            | JMH latency benchmarks                                                                                             |
 
 ## Build & test
@@ -219,12 +241,13 @@ Full ADRs are in [`docs/adr/`](docs/adr/adr-000-index.md).
 | [007](docs/adr/adr-007-serializable-pinned-uid.md)             | `Serializable` with pinned `serialVersionUID`                    |
 | [008](docs/adr/adr-008-securerandom-sha1prng.md)               | SHA1PRNG / DRBG for non-blocking latency                         |
 | [009](docs/adr/adr-009-clock-regression-policy.md)             | Clock regression: spin ≤1s, throw >1s                            |
-| [010](docs/adr/adr-010-counter-overflow-policy.md)             | Counter overflow: block (ID/GID) vs throw (LID)                  |
+| [010](docs/adr/adr-010-counter-overflow-policy.md)             | Counter overflow: block (ID/GID); LID part superseded by 014     |
 | [011](docs/adr/adr-011-no-common-base-interface.md)            | No common base interface for ID types                            |
 | [012](docs/adr/adr-012-synchronized-thread-safety.md)          | Thread safety via `synchronized`                                 |
 | [013](docs/adr/adr-013-shared-counter-across-phantom-types.md) | Shared counter across phantom types                              |
 | [014](docs/adr/adr-014-lid-overflow-wrap-default.md)           | LID overflow wraps by default                                    |
 | [015](docs/adr/adr-015-node-id-supplier.md)                    | `NodeIdSupplier` replaces nodeBits/nodeId/nodeIdFactory          |
+| [016](docs/adr/adr-016-typed-id-generators.md)                 | Typed ID generators with per-type node slots                     |
 
 ---
 

@@ -1,6 +1,7 @@
 # ADR-013: Shared counter across phantom types
 
-**Status**: Accepted
+**Status**: Accepted (amended by [ADR-016](adr-016-typed-id-generators.md): per-type counters with node slots keep
+cross-type uniqueness for `ID`; `LID` values repeat across types)
 
 ## Context
 

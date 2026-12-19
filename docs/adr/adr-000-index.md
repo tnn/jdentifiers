@@ -14,6 +14,7 @@
 | [ADR-010](adr-010-counter-overflow-policy.md)             | Counter overflow policy — block vs. throw               | Accepted |
 | [ADR-011](adr-011-no-common-base-interface.md)            | No common base interface for ID types                   | Accepted |
 | [ADR-012](adr-012-synchronized-thread-safety.md)          | Thread safety via `synchronized`                        | Accepted |
-| [ADR-013](adr-013-shared-counter-across-phantom-types.md) | Shared counter across phantom types                     | Accepted |
+| [ADR-013](adr-013-shared-counter-across-phantom-types.md) | Shared counter across phantom types                     | Accepted (amended by ADR-016) |
 | [ADR-014](adr-014-lid-overflow-wrap-default.md)           | LID counter overflow — wrap by default                  | Accepted |
 | [ADR-015](adr-015-node-id-supplier.md)                    | `NodeIdSupplier` replaces nodeBits/nodeId/nodeIdFactory | Accepted |
+| [ADR-016](adr-016-typed-id-generators.md)                 | Typed ID generators with per-type node slots            | Accepted |

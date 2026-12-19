@@ -479,6 +479,12 @@ public class KSortableIDGenerator implements IDGenerator {
             return b;
         }
 
+        NodeIdSupplier nodeIdSupplierOrDefault() {
+            return (nodeIdSupplier != null)
+                ? nodeIdSupplier
+                : NodeIdStrategies.auto(DEFAULT_NODE_BITS);
+        }
+
         // Package-private — visible for testing
         Builder maxSpinNanos(long maxSpinNanos) {
             if (maxSpinNanos <= 0) {
@@ -497,9 +503,7 @@ public class KSortableIDGenerator implements IDGenerator {
          * @throws IllegalArgumentException if the configuration is invalid
          */
         public KSortableIDGenerator build() {
-            var supplier = (nodeIdSupplier != null)
-                ? nodeIdSupplier
-                : NodeIdStrategies.auto(DEFAULT_NODE_BITS);
+            var supplier = nodeIdSupplierOrDefault();
 
             var bits = supplier.nodeBits();
             if (bits < 1 || bits >= ID_PAYLOAD_BITS) {
