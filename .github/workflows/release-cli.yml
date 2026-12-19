@@ -1,0 +1,122 @@
+name: Release CLI
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - target: linux-x86_64
+            runner: ubuntu-latest
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: darwin-arm64
+            runner: macos-latest
+          - target: darwin-x86_64
+            runner: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          cache: 'maven'
+
+      - name: Check the tag matches the project version
+        run: |
+          version="$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match project version $version" >&2
+            exit 1
+          fi
+
+      - run: mvn --batch-mode --strict-checksums -Pnative -pl cli -am package
+
+      - name: Smoke test
+        run: |
+          cli/target/jdentifiers --version
+          cli/target/jdentifiers explain 0ccc07b81c02a000 | grep -F 'node       10 bits = 42'
+
+      - name: Package
+        run: |
+          name="jdentifiers-${GITHUB_REF_NAME#v}-${{ matrix.target }}"
+          cp LICENSE cli/target/LICENSE
+          tar -czf "$name.tar.gz" -C cli/target jdentifiers LICENSE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: '*.tar.gz'
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    needs: native
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum -- *.tar.gz > checksums.txt
+
+      - name: Create or update the release
+        run: |
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes $prerelease
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checksums
+          path: dist/checksums.txt
+
+  homebrew:
+    name: Homebrew formula
+    needs: release
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: checksums
+
+      - uses: actions/checkout@v4
+        with:
+          repository: tnn/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Update the formula
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          .github/scripts/homebrew-formula.sh "$version" checksums.txt > tap/Formula/jdentifiers.rb
+          cd tap
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Formula/jdentifiers.rb
+          git commit -m "jdentifiers $version"
+          git push

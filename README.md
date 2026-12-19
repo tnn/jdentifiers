@@ -131,14 +131,24 @@ Given several identifiers, as arguments or one per line on stdin, it also flags 
 strictly increasing and says why: a clock regression, a wrapped counter or a repeated value. It exits 1 when it finds
 one, and 2 on invalid input.
 
-Run it on the JVM:
+Install a native binary (macOS and Linux, x86_64 and arm64) with Homebrew or mise:
+
+```sh
+brew install tnn/tap/jdentifiers
+mise use -g github:tnn/jdentifiers
+```
+
+Each release tag `vX.Y.Z` of the library also publishes the CLI built from it, so a binary decodes exactly what that
+library version generates.
+
+Or run it on the JVM:
 
 ```sh
 mvn -pl cli -am package -DskipTests
 java -jar cli/target/jdentifiers-cli.jar explain 0ccc07b81c02a000
 ```
 
-or build a native binary with GraalVM. `mise run native` installs Oracle GraalVM for that build only, and
+or build the native binary yourself with GraalVM. `mise run native` installs Oracle GraalVM for that build only, and
 native-image needs a C toolchain (`build-essential zlib1g-dev` on Debian/Ubuntu, Xcode command line tools on macOS):
 
 ```sh

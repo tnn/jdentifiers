@@ -28,3 +28,22 @@ jobs:
           cache: 'maven'
 
       - run: mvn --batch-mode --strict-checksums verify
+
+  native:
+    name: Native image (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          cache: 'maven'
+
+      - run: mvn --batch-mode --strict-checksums -Pnative -pl cli -am package
+
+      - name: Smoke test
+        run: |
+          cli/target/jdentifiers --version
+          cli/target/jdentifiers explain 0ccc07b81c02a000 | grep -F 'node       10 bits = 42'

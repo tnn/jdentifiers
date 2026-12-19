@@ -31,4 +31,4 @@ The toolchain comes from `mise.toml` (JDK 25). Sources compile with `--release 1
 - **Tests:** a bug fix adds a test at the lowest layer that would have caught it. Format changes get a test against a literal of the expected string or bytes, not just a round-trip.
 - **Style:** `.editorconfig` (4 spaces, 120 columns) and `checkstyle.xml`, which fails the build. Default to no comments; Javadoc on public API is expected.
 - **Commits:** Conventional Commits with the module as scope, e.g. `feat(id): ...`, `bench(id): ...`, `chore: ...`. Work on a branch and open a PR.
-- **Releases** (`-Prelease`, GPG signing, Central publishing) are done by the maintainer only. Never run them.
+- **Releases** (`-Prelease`, GPG signing, Central publishing) are done by the maintainer only. Never run them, and never push a `v*` tag: it triggers `.github/workflows/release-cli.yml`, which publishes the CLI binaries to a GitHub Release and the formula to `tnn/homebrew-tap`.
