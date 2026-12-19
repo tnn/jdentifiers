@@ -113,9 +113,8 @@ mvn -pl benchmarks exec:exec -Dbenchmark=IDStringBenchmark
 
 ## Command line
 
-`jdentifiers explain` decodes identifiers taken from logs, database rows or failing tests, in Java or in another
-port. The layout is not stored in an identifier, so pass the generator's configuration with `--node-bits`,
-`--type-bits` and `--lid-epoch` when it differs from the defaults.
+The `jdentifiers` command decodes identifiers taken from logs, database rows or failing tests, and generates them, for
+example to check another language's port against this library.
 
 ```console
 $ jdentifiers explain 0ccc07b81c02a000
@@ -127,37 +126,8 @@ ID 0ccc07b81c02a000
   └── counter    12 bits = 0
 ```
 
-Given several identifiers, as arguments or one per line on stdin, it also flags each consecutive pair that is not
-strictly increasing and says why: a clock regression, a wrapped counter or a repeated value. It exits 1 when it finds
-one, and 2 on invalid input.
-
-Install a native binary (macOS and Linux, x86_64 and arm64) with Homebrew or mise:
-
-```sh
-brew install tnn/tap/jdentifiers
-mise use -g github:tnn/jdentifiers
-```
-
-Each library release `vX.Y.Z` also publishes the CLI built from the same tag ([docs/RELEASING.md](docs/RELEASING.md)), so a binary decodes exactly what that
-library version generates.
-
-The release tarballs carry GitHub build provenance attestations: mise checks them on install, and you can check a
-download yourself with `gh attestation verify jdentifiers-X.Y.Z-linux-x86_64.tar.gz -R tnn/jdentifiers`.
-
-Or run it on the JVM:
-
-```sh
-mvn -pl cli -am package -DskipTests
-java -jar cli/target/jdentifiers-cli.jar explain 0ccc07b81c02a000
-```
-
-or build the native binary yourself with GraalVM. `mise run native` installs Oracle GraalVM for that build only, and
-native-image needs a C toolchain (`build-essential zlib1g-dev` on Debian/Ubuntu, Xcode command line tools on macOS):
-
-```sh
-mise run native
-cli/target/jdentifiers explain 0ccc07b81c02a000
-```
+Install it with `brew install tnn/tap/jdentifiers` or `mise use -g github:tnn/jdentifiers`. See the
+[CLI guide](docs/guides/cli.md) for all commands and options, and for building it yourself.
 
 ## Encoding and serialization
 

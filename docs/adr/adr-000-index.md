@@ -18,3 +18,5 @@
 | [ADR-014](adr-014-lid-overflow-wrap-default.md)           | LID counter overflow — wrap by default                  | Accepted |
 | [ADR-015](adr-015-node-id-supplier.md)                    | `NodeIdSupplier` replaces nodeBits/nodeId/nodeIdFactory | Accepted |
 | [ADR-016](adr-016-typed-id-generators.md)                 | Typed ID generators with per-type node slots            | Accepted |
+| [ADR-017](adr-017-unpublished-debug-and-cli-modules.md)   | Decoding and the CLI live in unpublished modules        | Accepted |
+| [ADR-018](adr-018-cli-native-release.md)                  | CLI released as attested native binaries on library tags | Accepted |
