@@ -18,7 +18,7 @@ import java.nio.charset.StandardCharsets;
 @Command(
     name = "jdentifiers",
     description = "Works with jdentifiers ID, LID and GID values.",
-    subcommands = Explain.class,
+    subcommands = {Explain.class, Generate.class},
     versionProvider = Version.class)
 public final class Main implements Runnable {
 
