@@ -96,37 +96,3 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --verify-tag --generate-notes $prerelease
           fi
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: checksums
-          path: dist/checksums.txt
-
-  homebrew:
-    name: Homebrew formula
-    needs: release
-    if: ${{ !contains(github.ref_name, '-') }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: checksums
-
-      - uses: actions/checkout@v4
-        with:
-          repository: tnn/homebrew-tap
-          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-          path: tap
-
-      - name: Update the formula
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          .github/scripts/homebrew-formula.sh "$version" checksums.txt > tap/Formula/jdentifiers.rb
-          cd tap
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add Formula/jdentifiers.rb
-          git commit -m "jdentifiers $version"
-          git push

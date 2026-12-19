@@ -5,7 +5,8 @@ A release publishes two things from the same tag `vX.Y.Z`:
 | What | Built and signed | Where |
 |---|---|---|
 | Library jars (`id` and the adapters) | On the maintainer's machine, GPG-signed with the release key on a YubiKey | Maven Central |
-| CLI native binaries | By `.github/workflows/release-cli.yml`, with GitHub build provenance attestations | GitHub Release, `tnn/homebrew-tap`, mise |
+| CLI native binaries | By `.github/workflows/release-cli.yml`, with GitHub build provenance attestations | GitHub Release, which mise installs from |
+| Homebrew formula | By hand, from the GitHub Release | `tnn/homebrew-tap` |
 
 The release key never leaves the YubiKey, so CI cannot sign jars and the Maven release is always run by hand. The
 CLI cannot be built by hand: native-image does not cross-compile, and the four targets need four runners. The
@@ -33,8 +34,8 @@ Only the maintainer releases. Agents never run these steps.
 
 - **Git:** `git config user.signingkey 823530114E2DD3978337EEBCC29FC74527E147CD`, so `git tag -s` signs with the same
   key.
-- **GitHub:** the `HOMEBREW_TAP_TOKEN` repository secret, a fine-grained token with Contents read/write on
-  `tnn/homebrew-tap` only. Without it the release still succeeds up to the Homebrew job.
+- **Homebrew:** a clone of [tnn/homebrew-tap](https://github.com/tnn/homebrew-tap). The tap depends on this
+  repository's releases, not the other way round: nothing here writes to it.
 
 ## Steps
 
@@ -75,19 +76,23 @@ Only the maintainer releases. Agents never run these steps.
 
    It checks that the tag matches the project version, builds and smoke-tests the native binary on linux and darwin
    for x86_64 and arm64, attests each tarball, creates the GitHub Release `vX.Y.Z` with the tarballs and
-   `checksums.txt`, and writes `Formula/jdentifiers.rb` to `tnn/homebrew-tap`. A tag with a `-` (such as
-   `v1.0.0-rc1`) becomes a pre-release and skips Homebrew.
+   `checksums.txt`. A tag with a `-` (such as `v1.0.0-rc1`) becomes a pre-release.
 
    Running on the tag rather than on `main` matters: the attestations name the commit the workflow ran on.
 
-5. **Check the result:**
+5. **Check the release**, which mise installs from directly:
 
    ```sh
    gh release download vX.Y.Z -p 'jdentifiers-X.Y.Z-linux-x86_64.tar.gz'
    gh attestation verify jdentifiers-X.Y.Z-linux-x86_64.tar.gz -R tnn/jdentifiers
-   brew update && brew upgrade tnn/tap/jdentifiers   # or brew install tnn/tap/jdentifiers
-   jdentifiers --version
    mise use -g github:tnn/jdentifiers@X.Y.Z && jdentifiers --version
+   ```
+
+6. **Update the Homebrew formula** in the tap, skipping pre-releases. The tap's README has the formula and the steps:
+   set `version` and the four `sha256` values from the release's `checksums.txt`, then test and push.
+
+   ```sh
+   gh release download vX.Y.Z -R tnn/jdentifiers -p checksums.txt -O -
    ```
 
 ## When something fails
@@ -96,5 +101,5 @@ Only the maintainer releases. Agents never run these steps.
 - **CLI workflow fails before the release job:** nothing is published. Re-run it if a runner flaked. If the build
   itself is broken, fix it on `main` and release a new patch version; the tag is already on Central and is never
   moved.
-- **Homebrew job fails** (for example a missing or expired token): fix the secret and re-run the failed job from the
-  run's page. The GitHub Release is already complete.
+- **Homebrew formula fails `brew test` or `brew audit`:** fix the formula in the tap. The GitHub Release and mise are
+  unaffected.

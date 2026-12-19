@@ -16,9 +16,11 @@ signatures on downloads anyway.
 - The CLI has no version of its own. It is released from the library's tag `vX.Y.Z`, so a binary decodes and
   generates exactly what that library version does.
 - `.github/workflows/release-cli.yml` builds linux and darwin binaries on x86_64 and arm64 runners (native-image does
-  not cross-compile), attests each tarball with GitHub build provenance, attaches them to the GitHub Release and writes
-  the formula to `tnn/homebrew-tap`. mise installs from the release with its `github:` backend and verifies the
-  attestation.
+  not cross-compile), attests each tarball with GitHub build provenance and attaches them to the GitHub Release. mise
+  installs from the release with its `github:` backend and verifies the attestation.
+- The Homebrew tap `tnn/homebrew-tap` depends on the releases, not the other way round. Its formula is updated by hand
+  from the release's `checksums.txt`; releases are infrequent, and this repository holds no tap token, formula
+  template or Ruby.
 - The workflow is started by hand on the tag, after the jars are on Central (docs/RELEASING.md), not on tag push.
   Running it on the tag makes the attestations name the released commit.
 
@@ -26,6 +28,6 @@ signatures on downloads anyway.
 
 - No signing key in CI. Trust in a binary comes from the attestation, checkable with `gh attestation verify`.
 - A CLI-only fix needs a library patch release.
-- A version reaches Homebrew and mise only after it is on Central.
+- A version reaches mise and Homebrew only after it is on Central. Homebrew lags until the formula is updated.
 - The release workflow can only be tested by releasing; pull requests build and test the Linux binary to catch
   native-only breakage earlier.
