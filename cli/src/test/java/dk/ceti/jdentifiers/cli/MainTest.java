@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MainTest {
 
     @Test
-    void version_is_the_maven_project_version() {
+    void version_is_unknown_without_a_jar_manifest() {
         StringWriter out = new StringWriter();
 
         int exitCode = Main.commandLine().setOut(new PrintWriter(out)).execute("--version");
 
         assertEquals(0, exitCode);
-        assertTrue(out.toString().matches("jdentifiers \\d+\\.\\d+\\.\\d+(-SNAPSHOT)?\\R"), out.toString());
+        assertEquals("jdentifiers unknown", out.toString().strip());
     }
 
     @Test

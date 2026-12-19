@@ -53,7 +53,8 @@ jobs:
 
       - name: Smoke test
         run: |
-          cli/target/jdentifiers --version
+          version="$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)"
+          test "$(cli/target/jdentifiers --version)" = "jdentifiers $version"
           cli/target/jdentifiers explain 0ccc07b81c02a000 | grep -F 'node       10 bits = 42'
 
       - name: Package

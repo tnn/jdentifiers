@@ -1,7 +1,0 @@
-{
-  "resources": [
-    {
-      "glob": "dk/ceti/jdentifiers/cli/version.properties"
-    }
-  ]
-}
