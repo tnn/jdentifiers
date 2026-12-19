@@ -37,6 +37,8 @@
   <modules>
     <module>id</module>
     <module>benchmarks</module>
+    <module>debug</module>
+    <module>cli</module>
     <module>jackson</module>
     <module>micronaut</module>
     <module>micronaut-data</module>

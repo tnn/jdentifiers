@@ -28,3 +28,18 @@ jobs:
           cache: 'maven'
 
       - run: mvn --batch-mode --strict-checksums verify
+
+  native:
+    name: Native image (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: 'graalvm'
+          cache: 'maven'
+
+      - name: Build and test the native binary
+        run: mvn --batch-mode --strict-checksums -Pnative -pl cli -am verify

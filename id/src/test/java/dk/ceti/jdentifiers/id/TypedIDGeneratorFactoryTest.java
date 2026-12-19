@@ -223,17 +223,6 @@ class TypedIDGeneratorFactoryTest {
         assertThrows(NullPointerException.class, () -> factory().forType(null));
     }
 
-    @Test
-    void debugger_decodes_typed_id() {
-        TypedIDGeneratorFactory factory = factory();
-        ID<User> id = factory.forType(User.class).identifier();
-
-        String debug = KSortableIDDebugger.debugId(id, factory.nodeBits(), DEFAULT_EPOCH_MS);
-
-        assertTrue(debug.contains("Node:      14 bits = 672"), debug);
-        assertTrue(debug.contains("Counter:   8 bits = 0"), debug);
-    }
-
     private static void awaitUninterruptibly(CountDownLatch latch) {
         try {
             latch.await();

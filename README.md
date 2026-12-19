@@ -93,6 +93,8 @@ factory per process. See [ADR-016](docs/adr/adr-016-typed-id-generators.md) and 
 | **spring**                | Spring Framework converters for `@PathVariable`, `@RequestParam` and `ConversionService`                           |
 | **ktor**                  | Ktor parameter extensions and `DataConversion` converters                                                          |
 | **benchmarks**            | JMH latency benchmarks                                                                                             |
+| **debug**                 | Decodes the fields of k-sortable identifiers and checks sequences of them. Not published                           |
+| **cli**                   | The `jdentifiers` command line tool, see [Command line](#command-line). Not published                              |
 
 ## Build & test
 
@@ -108,6 +110,24 @@ mvn -pl id,benchmarks package -DskipTests
 mvn -pl benchmarks exec:exec -Dbenchmark=IDGenerationBenchmark
 mvn -pl benchmarks exec:exec -Dbenchmark=IDStringBenchmark
 ```
+
+## Command line
+
+The `jdentifiers` command decodes identifiers taken from logs, database rows or failing tests, and generates them, for
+example to check another language's port against this library.
+
+```console
+$ jdentifiers explain 0ccc07b81c02a000
+ID 0ccc07b81c02a000
+  signed 922120511029420032 (BIGINT)   unsigned 922120511029420032   base64 DMwHuBwCoAA
+  k-sortable (epoch 2020-01-01T00:00:00Z, 10 node bits)
+  ├── timestamp  42 bits = 219850662000 ms   2026-12-19T13:37:42.000Z
+  ├── node       10 bits = 42
+  └── counter    12 bits = 0
+```
+
+Install it with `brew install tnn/tap/jdentifiers` or `mise use -g github:tnn/jdentifiers`. See the
+[CLI guide](docs/guides/cli.md) for all commands and options, and for building it yourself.
 
 ## Encoding and serialization
 
