@@ -91,6 +91,7 @@ factory per process. See [ADR-016](docs/adr/adr-016-typed-id-generators.md) and 
 | **micronaut-data**        | Micronaut Data `AttributeConverter` bindings                                                                       |
 | **exposed**               | JetBrains Exposed column types                                                                                     |
 | **spring**                | Spring Framework converters for `@PathVariable`, `@RequestParam` and `ConversionService`                           |
+| **ktor**                  | Ktor parameter extensions and `DataConversion` converters                                                          |
 | **benchmarks**            | JMH latency benchmarks                                                                                             |
 
 ## Build & test
