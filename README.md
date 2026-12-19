@@ -138,7 +138,7 @@ brew install tnn/tap/jdentifiers
 mise use -g github:tnn/jdentifiers
 ```
 
-Each release tag `vX.Y.Z` of the library also publishes the CLI built from it, so a binary decodes exactly what that
+Each library release `vX.Y.Z` also publishes the CLI built from the same tag ([docs/RELEASING.md](docs/RELEASING.md)), so a binary decodes exactly what that
 library version generates.
 
 The release tarballs carry GitHub build provenance attestations: mise checks them on install, and you can check a

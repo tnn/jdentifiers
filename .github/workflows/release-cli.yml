@@ -1,8 +1,10 @@
 name: Release CLI
 
+# Run on a release tag after the Maven release is on Central (docs/RELEASING.md):
+#   gh workflow run release-cli.yml --ref vX.Y.Z
+# Running on the tag, not on main, makes the attestations name the released commit.
 on:
-  push:
-    tags: [ 'v*' ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,8 +37,12 @@ jobs:
           distribution: 'graalvm'
           cache: 'maven'
 
-      - name: Check the tag matches the project version
+      - name: Check the run is on a tag that matches the project version
         run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "Run this workflow on a release tag: gh workflow run release-cli.yml --ref vX.Y.Z" >&2
+            exit 1
+          fi
           version="$(mvn -q -B help:evaluate -Dexpression=project.version -DforceStdout)"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match project version $version" >&2
@@ -92,7 +98,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes $prerelease
+            gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --verify-tag --generate-notes $prerelease
           fi
 
       - uses: actions/upload-artifact@v4
