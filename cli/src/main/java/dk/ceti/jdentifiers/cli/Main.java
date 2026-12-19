@@ -18,7 +18,8 @@ import java.nio.charset.StandardCharsets;
 @Command(
     name = "jdentifiers",
     description = "Works with jdentifiers ID, LID and GID values.",
-    subcommands = Explain.class)
+    subcommands = Explain.class,
+    versionProvider = Version.class)
 public final class Main implements Runnable {
 
     @Spec
@@ -26,6 +27,9 @@ public final class Main implements Runnable {
 
     @Option(names = {"-h", "--help"}, usageHelp = true, description = "Show this help and exit.")
     private boolean help;
+
+    @Option(names = {"-V", "--version"}, versionHelp = true, description = "Print the version and exit.")
+    private boolean version;
 
     /**
      * Runs the command line and exits with its exit code.
